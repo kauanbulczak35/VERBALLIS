@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verbalis - Feedback</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">Verbalis</div>
+    <nav>
+        <a href="index.html">HOME</a>
+        <a href="cursos.html">CURSOS</a>
+        <a href="loja.html">LOJA</a>
+        <a href="feedback.html" class="active">FEEDBACK</a>
+    </nav>
+</header>
+
+<section class="hero" style="padding: 140px 20px 100px;">
+    <h1>Dê o seu Feedback</h1>
+    <p>Sua opinião é muito importante para melhorarmos nossos cursos!</p>
+</section>
+
+<section style="padding: 40px 5%;">
+    <form id="feedbackForm" style="max-width: 700px; margin: 0 auto;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: #f59e0b;">Deixe sua mensagem</h2>
+
+        <input type="text" id="name" placeholder="Seu nome completo" required>
+        <input type="email" id="email" placeholder="Seu e-mail" required>
+        <select id="course">
+            <option value="">Selecione o curso (opcional)</option>
+            <option value="Inglês">Inglês</option>
+            <option value="Espanhol">Espanhol</option>
+            <option value="Francês">Francês</option>
+            <option value="Alemão">Alemão</option>
+        </select>
+        <textarea id="message" rows="6" placeholder="Escreva seu feedback, sugestão ou elogio aqui..." required></textarea>
+
+        <button type="submit">Enviar Feedback</button>
+    </form>
+</section>
+
+<footer>
+    <p>© 2026 Verbalis - Aprendendo idiomas sem fronteiras.</p>
+</footer>
+
+<script>
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const message = document.getElementById('message').value;
+
+        if (name && email && message) {
+            alert('✅ Feedback enviado com sucesso!');
+            this.reset();
+        } else {
+            alert('Por favor, preencha todos os campos obrigatórios');
+        }
+    });
+</script>
+
+</body>
+</html>

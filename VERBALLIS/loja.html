@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verbalis - Loja</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">Verbalis</div>
+    <nav>
+        <a href="index.html">HOME</a>
+        <a href="cursos.html">CURSOS</a>
+        <a href="loja.html" class="active">LOJA</a>
+        <a href="feedback.html">FEEDBACK</a>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 Carrinho
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+    </nav>
+</header>
+
+<section class="hero" style="padding: 100px 20px 70px;">
+    <h1>Loja Verbalis</h1>
+    <p>Canetas, dicionários e livros de inglês, espanhol, francês e alemão</p>
+</section>
+
+<main>
+    <div class="products-section">
+        <h2 class="section-title">✏️ Canetas</h2>
+        <div class="products-grid" id="canetas-grid"></div>
+
+        <h2 class="section-title">📖 Dicionários</h2>
+        <div class="products-grid" id="dicionarios-grid"></div>
+
+        <h2 class="section-title">📕 Livros de Idiomas</h2>
+        <div class="products-grid" id="livros-grid"></div>
+    </div>
+</main>
+
+<!-- Carrinho -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<aside class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+        <h2>🛒 Carrinho <span>Verbalis</span></h2>
+        <button class="close-cart" onclick="toggleCart()">×</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+        <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <p>Seu carrinho está vazio</p>
+            <p style="font-size:0.85rem;margin-top:0.4rem">Adicione proodutos para continuar</p>
+        </div>
+    </div>
+    <div class="cart-footer">
+        <div class="cart-total">
+            <span>Total</span>
+            <strong id="cart-total">R$ 0,00</strong>
+        </div>
+        <button class="checkout-btn" id="checkout-btn" disabled onclick="checkout()">Finalizar Compra</button>
+    </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+    <p>© 2026 Verbalis - Aprendendo idiomas sem fronteiras.</p>
+</footer>
+
+<script>
+    const products = [
+        { id: 1, name: "Caneta Tinteiro Premium", category: "canetas", desc: "", price: 89.90, emoji: "🖋️", },
+        { id: 2, name: "Caneta Gel 0.5mm (kit 4 cores)", category: "canetas", desc: "", price: 24.90, emoji: "✏️" },
+        { id: 3, name: "Caneta Esferográfica Metal", category: "canetas", desc: "", price: 34.90, emoji: "✒️" },
+        { id: 4, name: "Caneta Marca-Texto (kit 6)", category: "canetas", desc: "", price: 19.90, emoji: "🖍️" },
+        { id: 5, name: "Dicionário de Inglês Completo", category: "dicionarios", desc: "", price: 79.90, emoji: "🇬🇧",  },
+        { id: 6, name: "Dicionário de Espanhol Completo", category: "dicionarios",price: 74.90, emoji: "🇪🇸" },
+        { id: 7, name: "Dicionário de Francês Completo", category: "dicionarios", price: 82.90, emoji: "🇫🇷" },
+        { id: 8, name: "Dicionário de Alemão Completo", category: "dicionarios", price: 89.90, emoji: "🇩🇪", },
+        { id: 9, name: "Inglês Fluente em 90 Dias", category: "livros", price: 59.90, emoji: "📕" },
+        { id: 10, name: "Espanhol para Viajantes", category: "livros", price: 49.90, emoji: "📗" },
+        { id: 11, name: "Francês do Zero ao Intermediário", category: "livros", price: 64.90, emoji: "📘" },
+        { id: 12, name: "Alemão Passo a Passo", category: "livros", price: 69.90, emoji: "📙" },
+        { id: 13, name: "Gramática Comparada dos 4 Idiomas", category: "livros", price: 94.90, emoji: "📚", },
+        { id: 14, name: "Vocabulário Visual Multilíngue", category: "livros", price: 54.90, emoji: "🖼️" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('verbalis_cart') || '[]');
+
+    function formatPrice(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderProducts() {
+        const grids = {
+            canetas: document.getElementById('canetas-grid'),
+            dicionarios: document.getElementById('dicionarios-grid'),
+            livros: document.getElementById('livros-grid')
+        };
+        Object.keys(grids).forEach(function(cat) { grids[cat].innerHTML = ''; });
+        products.forEach(function(p) {
+            var card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML =
+                '<div class="product-image">' + p.emoji +
+                (p.badge ? '<span class="product-badge">' + p.badge + '</span>' : '') +
+                '</div>' +
+                '<div class="product-info">' +
+                '<div class="product-category">' + (p.category === 'canetas' ? 'Caneta' : p.category === 'dicionarios' ? 'Dicionário' : 'Livro') + '</div>' +
+                '<div class="product-name">' + p.name + '</div>' +
+                '<div class="product-desc">' + p.desc + '</div>' +
+                '<div class="product-footer">' +
+                '<div class="product-price">' + formatPrice(p.price) + '</div>' +
+                '<button class="add-btn" onclick="addToCart(' + p.id + ')">+ Adicionar</button>' +
+                '</div></div>';
+            grids[p.category].appendChild(card);
+        });
+    }
+
+    function saveCart() {
+        localStorage.setItem('verbalis_cart', JSON.stringify(cart));
+    }
+
+    function getCartCount() {
+        return cart.reduce(function(sum, item) { return sum + item.qty; }, 0);
+    }
+
+    function getCartTotal() {
+        return cart.reduce(function(sum, item) {
+            var product = products.find(function(p) { return p.id === item.id; });
+            return sum + (product ? product.price * item.qty : 0);
+        }, 0);
+    }
+
+    function updateCartUI() {
+        document.getElementById('cart-count').textContent = getCartCount();
+        var itemsEl = document.getElementById('cart-items');
+        var checkoutBtn = document.getElementById('checkout-btn');
+
+        if (cart.length === 0) {
+            itemsEl.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Seu carrinho está vazio</p><p style="font-size:0.85rem;margin-top:0.4rem">Adicione produtos para continuar</p></div>';
+            checkoutBtn.disabled = true;
+        } else {
+            itemsEl.innerHTML = cart.map(function(item) {
+                var product = products.find(function(p) { return p.id === item.id; });
+                if (!product) return '';
+                return '<div class="cart-item">' +
+                    '<div class="cart-item-icon">' + product.emoji + '</div>' +
+                    '<div class="cart-item-info"><div class="cart-item-name">' + product.name + '</div>' +
+                    '<div class="cart-item-price">' + formatPrice(product.price) + '</div></div>' +
+                    '<div class="cart-item-qty">' +
+                    '<button class="qty-btn" onclick="changeQty(' + item.id + ', -1)">−</button>' +
+                    '<span class="qty-value">' + item.qty + '</span>' +
+                    '<button class="qty-btn" onclick="changeQty(' + item.id + ', 1)">+</button>' +
+                    '</div>' +
+                    '<button class="cart-item-remove" onclick="removeFromCart(' + item.id + ')" title="Remover">🗑️</button>' +
+                    '</div>';
+            }).join('');
+            checkoutBtn.disabled = false;
+        }
+        document.getElementById('cart-total').textContent = formatPrice(getCartTotal());
+    }
+
+    function addToCart(id) {
+        var existing = cart.find(function(item) { return item.id === id; });
+        if (existing) { existing.qty += 1; }
+        else { cart.push({ id: id, qty: 1 }); }
+        saveCart();
+        updateCartUI();
+        showToast('Produto adicionado ao carrinho!');
+    }
+
+    function changeQty(id, delta) {
+        var item = cart.find(function(i) { return i.id === id; });
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) { cart = cart.filter(function(i) { return i.id !== id; }); }
+        saveCart();
+        updateCartUI();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(function(i) { return i.id !== id; });
+        saveCart();
+        updateCartUI();
+        showToast('Produto removido');
+    }
+
+    function toggleCart() {
+        document.getElementById('cart-overlay').classList.toggle('open');
+        document.getElementById('cart-sidebar').classList.toggle('open');
+    }
+
+    function checkout() {
+        if (cart.length === 0) return;
+        var total = formatPrice(getCartTotal());
+        var count = getCartCount();
+        alert('🎉 Pedido simulado com sucesso!\n\n' + count + ' item(ns)\nTotal: ' + total + '\n\nObrigado por comprar na Verbalis!\n(Esta é uma demonstração — nenhum pagamento real foi processado.)');
+        cart = [];
+        saveCart();
+        updateCartUI();
+        toggleCart();
+    }
+
+    function showToast(msg) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2200);
+    }
+
+    renderProducts();
+    updateCartUI();
+</script>
+
+</body>
+</html>
